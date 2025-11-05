@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:journey/screens/create_journal_screen.dart';
+import 'package:journey/widgets/custom_filled_button.dart';
 
 class CreateFirstWhisp extends StatelessWidget {
   const CreateFirstWhisp({super.key});
@@ -6,7 +8,7 @@ class CreateFirstWhisp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.65,
+      height: MediaQuery.of(context).size.height * 0.40,
       width: MediaQuery.of(context).size.width * 0.45,
       child: Column(
         children: [
@@ -24,7 +26,7 @@ class CreateFirstWhisp extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 32),
+          SizedBox(height: 26),
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.75,
             child: Wrap(
@@ -36,6 +38,16 @@ class CreateFirstWhisp extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          SizedBox(height: 38),
+          customFilledButton(
+            onPressedCallBack: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => CreateJournalScreen()),
+              );
+            },
+            buttonText: "Lets Create",
+            buttonTextStyle: TextStyle(fontSize: 16),
           ),
         ],
       ),

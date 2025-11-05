@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 
-Widget customFilledButton(IconData iconLeading, String buttonText) {
+Widget customFilledButton({
+  required String buttonText,
+  TextStyle? buttonTextStyle,
+  IconData? iconLeading,
+  required void Function()? onPressedCallBack,
+}) {
   return FilledButton(
-    onPressed: () {},
+    onPressed: onPressedCallBack,
     style: ButtonStyle(
       backgroundColor: WidgetStateColor.resolveWith((states) => Colors.black),
     ),
-    child: Row(children: [Icon(iconLeading), Text(buttonText)]),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (iconLeading != null) Icon(iconLeading),
+        Text(buttonText, style: buttonTextStyle),
+      ],
+    ),
   );
 }
