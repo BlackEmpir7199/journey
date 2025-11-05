@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:journey/widgets/create_first_whisp.dart';
+import 'package:journey/widgets/custom_filled_button.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,15 +29,7 @@ class HomeScreen extends StatelessWidget {
         actions: [
           Padding(
             padding: const EdgeInsets.all(12.0),
-            child: FilledButton(
-              onPressed: () {},
-              style: ButtonStyle(
-                backgroundColor: WidgetStateColor.resolveWith(
-                  (states) => Colors.black,
-                ),
-              ),
-              child: Row(children: [Icon(Icons.add), Text("New journal")]),
-            ),
+            child: customFilledButton(Icons.add, "New journal"),
           ),
         ],
       ),
