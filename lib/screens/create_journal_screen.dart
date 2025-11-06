@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:journey/widgets/custom_empty_section_with_btn.dart';
 
 class CreateJournalScreen extends StatefulWidget {
   const CreateJournalScreen({super.key});
@@ -8,20 +9,35 @@ class CreateJournalScreen extends StatefulWidget {
 }
 
 class _CreateJournalScreenState extends State<CreateJournalScreen> {
+  late PageController _pageController;
   int _currentPage = 0;
   final List<String> _pages = ['Cover Page', 'Page 1'];
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _pageController.addListener(() {
+      final page = _pageController.page?.round() ?? 0;
+      if (page != _currentPage) {
+        setState(() {
+          _currentPage = page;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   void _addNewPage() {
     setState(() {
       _pages.add('Page ${_pages.length}');
-      _currentPage = _pages.length - 1;
     });
-  }
-
-  void _selectPage(int index) {
-    setState(() {
-      _currentPage = index;
-    });
+    _pageController.jumpToPage(_pages.length);
   }
 
   void _deletePage(int index) {
@@ -30,77 +46,118 @@ class _CreateJournalScreenState extends State<CreateJournalScreen> {
         _pages.removeAt(index);
         if (_currentPage >= _pages.length) {
           _currentPage = _pages.length - 1;
+          _pageController.jumpToPage(_currentPage);
+        } else if (_currentPage > index) {
+          _currentPage--;
+          _pageController.jumpToPage(_currentPage);
         }
       });
     }
   }
 
+  void _goToPage(int index) {
+    _pageController.jumpToPage(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          onPressed: Navigator.of(context).pop,
-          icon: Icon(Icons.arrow_back),
-        ),
-        automaticallyImplyLeading: false,
-        title: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              // Back Button (always shows first page)
-              _SegmentButton(
-                label: _pages[0],
-                isSelected: _currentPage == 0,
-                onTap: () => _selectPage(0),
-              ),
-              const SizedBox(width: 8),
-
-              // Dynamic page buttons
-              ...List.generate(_pages.length - 1, (index) {
-                final pageIndex = index + 1;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _SegmentButton(
-                    label: _pages[pageIndex],
-                    isSelected: _currentPage == pageIndex,
-                    onTap: () => _selectPage(pageIndex),
-                    onLongPress: () => _deletePage(pageIndex),
-                  ),
-                );
-              }),
-
-              // Add Button
-              _AddButton(onTap: _addNewPage),
-            ],
+        title: Text("Create Jorunal"),
+        bottom: PreferredSize(
+          preferredSize: Size.copy(Size(double.infinity, 45.0)),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                ...List.generate(_pages.length, (index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _SegmentButton(
+                      label: _pages[index],
+                      isSelected: _currentPage == index,
+                      onTap: () => _goToPage(index),
+                      onLongPress: index > 0 ? () => _deletePage(index) : null,
+                    ),
+                  );
+                }),
+                _AddButton(onTap: _addNewPage),
+              ],
+            ),
           ),
         ),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _pages[_currentPage],
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Page ${_currentPage + 1} of ${_pages.length}',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-            ),
-            if (_currentPage > 0) ...[
-              const SizedBox(height: 24),
-              Text(
-                'Long press to delete this page',
-                style: TextStyle(fontSize: 14, color: Colors.grey[500]),
-              ),
-            ],
-          ],
-        ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: _pages.length,
+        itemBuilder: (context, index) {
+          return _PageContent(
+            key: ValueKey(_pages[index]),
+            pageTitle: _pages[index],
+            pageNumber: index + 1,
+            totalPages: _pages.length,
+            canDelete: index > 0,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PageContent extends StatefulWidget {
+  final String pageTitle;
+  final int pageNumber;
+  final int totalPages;
+  final bool canDelete;
+
+  const _PageContent({
+    super.key,
+    required this.pageTitle,
+    required this.pageNumber,
+    required this.totalPages,
+    required this.canDelete,
+  });
+
+  @override
+  State<_PageContent> createState() => _PageContentState();
+}
+
+class _PageContentState extends State<_PageContent>
+    with AutomaticKeepAliveClientMixin {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: widget.pageNumber == 1
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CustomEmptySectionWithBtn(
+                  icon: Icons.photo_album,
+                  title: "Create a cover page",
+                  subtitle: "Every journey needs a starting point",
+                  buttonText: "Add a cover",
+                  onPressed: () {},
+                ),
+              ],
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          
+        ],
       ),
     );
   }
@@ -172,11 +229,10 @@ class _AddButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 44,
         height: 44,
         decoration: BoxDecoration(
           color: Colors.black,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(25),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
@@ -185,7 +241,15 @@ class _AddButton extends StatelessWidget {
             ),
           ],
         ),
-        child: const Icon(Icons.add, color: Colors.white, size: 22),
+        child: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: const Row(
+            children: [
+              Icon(Icons.add, color: Colors.white, size: 22),
+              Text("Add", style: TextStyle(color: Colors.white)),
+            ],
+          ),
+        ),
       ),
     );
   }
